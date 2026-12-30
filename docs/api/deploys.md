@@ -254,3 +254,29 @@ Builder tools are pinned with checksums in `runner/tools/pins.ts` (Railpack 0.43
 ## Code map
 
 `apps/control/src/`: `deploys/` (queue, job, pipeline, records, log and live bus, hostname providers, retention, SSE helpers, routes), `service-runtime/` (app settings, database container rules, server operations, runtime actions, settings changes, teardown, routes), `sources/uploads.ts`, `webhooks/` (tokens, push rules, the public endpoint). `runner/src/`: `sources/` (git, archive, zip), `builds/` (detection, tools, builders), `docker/tar.ts`; `runner/tools/` (pins, installer). Migrations 0200, 0992 (rollbacks), 0993 (the Compose files a deploy ran) and 0994 (push pause); `deploys/rollback.ts` (Redeploy this version, Resume), `compose-runtime/rollback.ts` (Compose rollbacks). Tests: `apps/control/test/deploys.test.ts` (a fake runner speaking the real protocol), `rollbacks.test.ts`, `compose-rollbacks.test.ts`, `push-rules.test.ts`, `packages/shared/test/deploys.test.ts`, `runner/test/sources.test.ts`, and the Docker-in-Docker suite `e2e/deploys/deploys.e2e.ts` (`bun run --cwd e2e test:deploys`).
+
+## `POST /api/v1/git/default-branch`
+
+Looks up the default branch of a public Git repository over HTTPS (used by the new-application page). Nothing is stored.
+
+- **Who may call it:** Any signed-in workspace member.
+- **Request body:**
+
+```json
+{
+  "url": "https://github.com/owner/repo"
+}
+```
+
+`url` is a string of at most 1000 characters.
+
+- **Response (`200 OK`):**
+
+```json
+{
+  "branch": "main",
+  "lookedUp": true
+}
+```
+
+- **Errors:** `401` if not signed in; `400` / `422` if `url` is missing or longer than 1000 characters.
